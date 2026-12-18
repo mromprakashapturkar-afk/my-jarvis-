@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#061326">
+<title>JARVIS — Personal AI</title>
+<style>
+:root{--cyan:#45dfff;--blue:#168bff;--bg:#030914;--panel:rgba(7,25,48,.78);--muted:#8db4c9}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 35%,#0b2c50 0,#061326 38%,#020711 78%);color:#e8faff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;padding:18px;overflow-x:hidden}
+.app{width:min(100%,520px);text-align:center}.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;letter-spacing:2px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#44ffb0;box-shadow:0 0 12px #44ffb0;margin-right:7px}
+h1{font-size:34px;letter-spacing:8px;margin:24px 0 4px;text-shadow:0 0 20px #168bff}.sub{color:var(--muted);font-size:11px;letter-spacing:3px}
+.core-wrap{height:270px;display:grid;place-items:center;position:relative;margin:18px 0}
+.core{width:190px;height:190px;border-radius:50%;border:1px solid #36cfff;box-shadow:0 0 20px #168bff,inset 0 0 24px #168bff55;display:grid;place-items:center;position:relative;animation:pulse 3s infinite}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;border:1px dashed #36cfff88}
+.core:before{inset:-17px;animation:spin 18s linear infinite}.core:after{inset:-34px;border-color:#168bff66;animation:spin 28s linear infinite reverse}
+.arc{width:112px;height:112px;border-radius:50%;border:5px solid transparent;border-top-color:#74efff;border-bottom-color:#168bff;filter:drop-shadow(0 0 9px #45dfff);animation:spin 4s linear infinite;display:grid;place-items:center}
+.arc span{font-size:12px;letter-spacing:3px;color:#b8f7ff}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{box-shadow:0 0 36px #168bff,inset 0 0 38px #168bff77}}
+.status{color:var(--cyan);font-size:12px;letter-spacing:2px;min-height:18px;margin:8px}
+.panel{background:var(--panel);border:1px solid #1c6590;border-radius:14px;padding:15px;box-shadow:0 0 24px #0066aa22;text-align:left}
+.label{color:var(--muted);font-size:10px;letter-spacing:2px;margin-bottom:8px}
+#transcript{min-height:44px;line-height:1.5;color:#e8faff;overflow-wrap:anywhere}
+.controls{display:flex;gap:10px;margin-top:14px}
+button,select{border:1px solid #2a9bc7;background:#08223b;color:#e8faff;border-radius:10px;padding:13px;font-size:13px}
+button{cursor:pointer;flex:1}button.primary{background:linear-gradient(135deg,#0877bd,#06406c);box-shadow:0 0 18px #168bff55}
+button:active{transform:scale(.98)}select{width:100%;margin-top:12px}
+.small{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px}
+#reply{color:#bcefff;min-height:42px;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="app">
+ <div class="top"><span><i class="dot"></i>SYSTEM ONLINE</span><span>PERSONAL AI • V1.0</span></div>
+ <h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+ <div class="core-wrap"><div class="core"><div class="arc"><span>JARVIS</span></div></div></div>
+ <div class="status" id="status">READY • TAP THE MIC TO SPEAK</div>
+ <section class="panel">
+  <div class="label">VOICE INPUT</div><div id="transcript">Your command will appear here...</div>
+  <div class="label" style="margin-top:14px">JARVIS RESPONSE</div><div id="reply">Good day. JARVIS systems are ready.</div>
+ </section>
+ <select id="lang" aria-label="Assistant language">
+  <option value="mr-IN">मराठी (Marathi)</option>
+  <option value="en-IN">English</option>
+  <option value="hi-IN">हिन्दी (Hindi)</option>
+ </select>
+ <div class="controls"><button class="primary" id="mic">🎙 START LISTENING</button><button id="test">🔊 TEST VOICE</button></div>
+ <div class="small">Try: “Hello Jarvis”, “What time is it?”, “आजची तारीख सांग”, “Open YouTube”.<br>V1 is a local voice-command demo. AI chat and phone automation will be added in later steps.</div>
+</main>
+<script>
+const statusEl=document.getElementById('status'), transcript=document.getElementById('transcript'), reply=document.getElementById('reply'), mic=document.getElementById('mic'), lang=document.getElementById('lang');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null, listening=false;
+function speak(text){reply.textContent=text;if(!('speechSynthesis' in window)){statusEl.textContent='TEXT RESPONSE READY';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang.value;u.rate=.96;speechSynthesis.speak(u);}
+function answer(raw){
+ const q=raw.toLowerCase();let msg='';
+ if(q.includes('time')||q.includes('वेळ')||q.includes('समय')) msg=(lang.value==='mr-IN'?'आत्ताची वेळ आहे ':'The current time is ')+new Date().toLocaleTimeString();
+ else if(q.includes('date')||q.includes('तारीख')||q.includes('दिनांक')) msg=(lang.value==='mr-IN'?'आजची तारीख आहे ':'Today is ')+new Date().toLocaleDateString();
+ else if(q.includes('hello')||q.includes('हॅलो')||q.includes('नमस्कार')||q.includes('नमस्ते')) msg=lang.value==='mr-IN'?'नमस्कार सर! मी JARVIS. मी तुमची कशी मदत करू?':lang.value==='hi-IN'?'नमस्ते सर! मैं JARVIS हूँ। मैं आपकी क्या मदद कर सकता हूँ?':'Hello! I am JARVIS. How may I assist you?';
+ else if(q.includes('youtube')){msg='Opening YouTube.';speak(msg);window.open('https://www.youtube.com','_blank');return;}
+ else if(q.includes('google')){msg='Opening Google.';speak(msg);window.open('https://www.google.com','_blank');return;}
+ else if(q.includes('stop')||q.includes('थांब')||q.includes('बंद')){speechSynthesis.cancel();msg='Voice output stopped.';}
+ else msg=lang.value==='mr-IN'?'हा command अजून माझ्या demo मध्ये नाही. पुढच्या आवृत्तीत AI जोडू.':lang.value==='hi-IN'?'यह command अभी demo में उपलब्ध नहीं है। अगले version में AI जोड़ेंगे।':'That command is not in my demo yet. We can add AI in the next version.';
+ speak(msg);
+}
+function start(){
+ if(!SR){statusEl.textContent='VOICE INPUT NOT SUPPORTED';reply.textContent='Try opening this page in Google Chrome. Voice recognition support depends on your browser.';return;}
+ recognition=new SR();recognition.lang=lang.value;recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onstart=()=>{listening=true;mic.textContent='■ STOP LISTENING';statusEl.textContent='LISTENING... SPEAK NOW';};
+ recognition.onresult=e=>{const text=e.results[0][0].transcript;transcript.textContent=text;answer(text);};
+ recognition.onerror=e=>{statusEl.textContent='MIC ERROR: '+e.error;};
+ recognition.onend=()=>{listening=false;mic.textContent='🎙 START LISTENING';if(statusEl.textContent==='LISTENING... SPEAK NOW')statusEl.textContent='READY • TAP THE MIC TO SPEAK';};
+ recognition.start();
+}
+mic.addEventListener('click',()=>{if(listening&&recognition){recognition.stop();return;}start();});
+document.getElementById('test').addEventListener('click',()=>speak(lang.value==='mr-IN'?'नमस्कार! मी तुमचा JARVIS आहे.':lang.value==='hi-IN'?'नमस्ते! मैं आपका JARVIS हूँ।':'Hello. I am your JARVIS assistant.'));
+</script>
+</body>
+</html>
